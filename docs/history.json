@@ -1,5 +1,65 @@
 [
   {
+    "id": "2026-12-28_12-58-11_dev-137",
+    "build": "dev-137",
+    "date": "2026-12-28",
+    "time": "12:58:11",
+    "status": "7/7 PASSED",
+    "ok": true,
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "errors": 0,
+    "duration_s": 96.87,
+    "cold_start_s": 9.4,
+    "launch_ms": 1685.6,
+    "ram_mb": 604.9,
+    "tests": [
+      {
+        "name": "test_app_launches",
+        "status": "PASSED",
+        "cold_start_s": 9.9,
+        "launch_ms": 1729.2
+      },
+      {
+        "name": "test_map_loads_with_top_controls",
+        "status": "PASSED",
+        "cold_start_s": 9.1,
+        "launch_ms": 1688.5
+      },
+      {
+        "name": "test_search_destination_opens",
+        "status": "PASSED",
+        "cold_start_s": 9.2,
+        "launch_ms": 1603.7
+      },
+      {
+        "name": "test_top_control_responds[CAMERA]",
+        "status": "PASSED",
+        "cold_start_s": 9.5,
+        "launch_ms": 1691.1
+      },
+      {
+        "name": "test_top_control_responds[WEIGH]",
+        "status": "PASSED",
+        "cold_start_s": 9.6,
+        "launch_ms": 1760.0
+      },
+      {
+        "name": "test_top_control_responds[PARKING]",
+        "status": "PASSED",
+        "cold_start_s": 9.5,
+        "launch_ms": 1568.0
+      },
+      {
+        "name": "test_bottom_tiles_visible_and_fuel_responds",
+        "status": "PASSED",
+        "cold_start_s": 8.9,
+        "launch_ms": 1758.7
+      }
+    ]
+  },
+  {
     "id": "2026-12-28_12-48-15_dev-137",
     "build": "dev-137",
     "date": "2026-12-28",
