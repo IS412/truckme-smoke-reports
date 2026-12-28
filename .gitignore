@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Raw local output. Published copies live in docs/runs/
+reports/

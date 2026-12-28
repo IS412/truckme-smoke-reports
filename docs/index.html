@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruckMe Android smoke tests</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 16px; color: #222; }
+  label { margin-right: 16px; }
+  .card { display: block; border: 1px solid #bbb; padding: 12px; margin: 12px 0; color: inherit; text-decoration: none; }
+  .card:hover { background: #f5f5f5; }
+  .card p, #info p { margin: 4px 0; }
+  .pass { color: #126b2e; font-weight: bold; }
+  .fail { color: #b00020; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #bbb; padding: 6px; text-align: left; overflow-wrap: anywhere; }
+  pre { border: 1px solid #bbb; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+
+  /* Print / Save as PDF: hide the buttons, keep the content */
+  @media print {
+    .no-print { display: none; }
+    body { max-width: none; margin: 0; }
+    tr { break-inside: avoid; }
+    pre { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+<h1>TruckMe Android smoke tests</h1>
+
+<!-- View 1: the list of runs -->
+<div id="list-view">
+  <div class="no-print">
+    <label>Build <select id="build-filter"><option value="">All builds</option></select></label>
+    <label>Date <input type="date" id="date-filter"></label>
+    <button id="clear">Clear filters</button>
+  </div>
+  <div id="cards">Loading...</div>
+</div>
+
+<!-- View 2: one run -->
+<div id="run-view" hidden>
+  <p class="no-print">
+    <button id="back">Back</button>
+    <button id="print">Print / Save as PDF</button>
+  </p>
+  <div id="info"></div>
+  <h2>Report Files</h2>
+  <ul>
+    <li><a id="report-link">report.html</a></li>
+    <li><a id="log-link">pytest.log</a></li>
+  </ul>
+  <h2>Test Results</h2>
+  <table>
+    <thead><tr><th>#</th><th>Test</th><th>Status</th><th>Cold start</th><th>Session launch</th></tr></thead>
+    <tbody id="tests"></tbody>
+  </table>
+  <h2>Raw Pytest Log</h2>
+  <p class="no-print"><button id="copy">Copy</button></p>
+  <pre id="log"></pre>
+</div>
+
+<script>
+let runs = [];
+const el = (id) => document.getElementById(id);
+
+// Show a value with its unit, or "-" when it is missing
+const show = (value, unit) => (value === null || value === undefined ? "-" : value + " " + unit);
+
+// Create an element with plain text (safe: text is never treated as HTML)
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+// The summary lines used on both the cards and the run page
+function addSummary(parent, run) {
+  parent.append(
+    make("p", "Build: " + run.build),
+    make("p", "Date & Time: " + run.date + " " + run.time),
+    make("p", "Status: " + run.status, run.ok ? "pass" : "fail"),
+    make("p", "Runtime: " + show(run.duration_s, "s")),
+    make("p", "Cold start (average): " + show(run.cold_start_s, "s")),
+    make("p", "RAM (TOTAL PSS): " + show(run.ram_mb, "MB"))
+  );
+}
+
+function showList() {
+  const build = el("build-filter").value;
+  const date = el("date-filter").value;
+  const matching = runs.filter((r) => (!build || r.build === build) && (!date || r.date === date));
+
+  el("cards").replaceChildren();
+  if (matching.length === 0) {
+    el("cards").append(make("p", runs.length ? "No runs match these filters." : "No runs published yet."));
+  }
+  for (const run of matching) {
+    const card = make("a", "", "card");
+    card.href = "#" + encodeURIComponent(run.id);
+    addSummary(card, run);
+    el("cards").append(card);
+  }
+}
+
+async function showRun(run) {
+  const folder = "runs/" + encodeURIComponent(run.id) + "/";
+  el("info").replaceChildren();
+  addSummary(el("info"), run);
+  el("info").append(
+    make("p", "Session launch (average): " + show(run.launch_ms, "ms")),
+    make("p", "Passed: " + run.passed + ", Failed: " + run.failed + ", Errors: " + run.errors)
+  );
+  el("report-link").href = folder + "report.html";
+  el("log-link").href = folder + "pytest.log";
+
+  el("tests").replaceChildren();
+  run.tests.forEach((test, i) => {
+    const row = document.createElement("tr");
+    row.append(
+      make("td", i + 1),
+      make("td", test.name),
+      make("td", test.status, test.status === "PASSED" ? "pass" : "fail"),
+      make("td", show(test.cold_start_s, "s")),
+      make("td", show(test.launch_ms, "ms"))
+    );
+    el("tests").append(row);
+  });
+
+  el("log").textContent = "Loading...";
+  let text;
+  try {
+    const response = await fetch(folder + "pytest.log");
+    if (!response.ok) throw new Error(response.status);
+    text = await response.text();
+  } catch (error) {
+    text = "Could not load pytest.log";
+  }
+  // Ignore the answer if the user has already opened another run
+  if (currentRun() === run) el("log").textContent = text;
+}
+
+// The address (#run-id) decides which view is open, so each run has its own link
+function currentRun() {
+  return runs.find((r) => "#" + encodeURIComponent(r.id) === location.hash);
+}
+
+function route() {
+  const run = currentRun();
+  el("list-view").hidden = Boolean(run);
+  el("run-view").hidden = !run;
+  document.title = run ? "Smoke run " + run.id : "TruckMe Android smoke tests";
+  if (run) showRun(run); else showList();
+  window.scrollTo(0, 0);
+}
+
+async function start() {
+  try {
+    const response = await fetch("history.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(response.status);
+    runs = await response.json();
+  } catch (error) {
+    el("cards").textContent = "Could not load history.json. To test locally, run: python3 -m http.server -d docs";
+    return;
+  }
+  for (const build of new Set(runs.map((r) => r.build))) {
+    const option = make("option", build);
+    option.value = build;
+    el("build-filter").append(option);
+  }
+  route();
+}
+
+el("build-filter").onchange = showList;
+el("date-filter").onchange = showList;
+el("clear").onclick = () => { el("build-filter").value = ""; el("date-filter").value = ""; showList(); };
+el("back").onclick = () => { location.hash = ""; };
+el("print").onclick = () => window.print();
+el("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("log").textContent);
+    el("copy").textContent = "Copied";
+  } catch (error) {
+    el("copy").textContent = "Copy failed";
+  }
+  setTimeout(() => { el("copy").textContent = "Copy"; }, 1500);
+};
+window.onhashchange = route;
+start();
+</script>
+</body>
+</html>
