@@ -1,0 +1,47 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.15.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/samandsatr/Desktop/truckme-pytest-automation/.venv/bin/python3.15
+cachedir: .pytest_cache
+metadata: {'Python': '3.15.3', 'Platform': 'macOS-27.2.1-arm64-arm-64bit-Mach-O', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'metadata': '3.1.1', 'html': '4.2.0'}, 'JAVA_HOME': '/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home'}
+rootdir: /Users/samandsatr/Desktop/truckme-pytest-automation
+plugins: metadata-3.1.1, html-4.2.0
+collecting ... collected 7 items
+
+tests/test_smoke.py::test_app_launches 
+[PERF] Session + App launch time: 1826.5 ms
+
+[PERF] Cold start to usable map: 10.1 s
+[PERF] RAM (TOTAL PSS): 556.5 MB
+PASSED
+tests/test_smoke.py::test_map_loads_with_top_controls 
+[PERF] Session + App launch time: 1624.0 ms
+
+[PERF] Cold start to usable map: 9.7 s
+PASSED
+tests/test_smoke.py::test_search_destination_opens 
+[PERF] Session + App launch time: 1668.5 ms
+
+[PERF] Cold start to usable map: 9.1 s
+PASSED
+tests/test_smoke.py::test_top_control_responds[CAMERA] 
+[PERF] Session + App launch time: 1641.9 ms
+
+[PERF] Cold start to usable map: 10.5 s
+PASSED
+tests/test_smoke.py::test_top_control_responds[WEIGH] 
+[PERF] Session + App launch time: 1622.1 ms
+
+[PERF] Cold start to usable map: 9.5 s
+PASSED
+tests/test_smoke.py::test_top_control_responds[PARKING] 
+[PERF] Session + App launch time: 1803.5 ms
+
+[PERF] Cold start to usable map: 9.7 s
+PASSED
+tests/test_smoke.py::test_bottom_tiles_visible_and_fuel_responds 
+[PERF] Session + App launch time: 1730.1 ms
+
+[PERF] Cold start to usable map: 8.7 s
+PASSED
+
+- Generated html report: file:///Users/samandsatr/Desktop/truckme-pytest-automation/reports/report.html -
+========================= 7 passed in 97.34s (0:01:37) =========================
